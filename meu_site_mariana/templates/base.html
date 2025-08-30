@@ -1,0 +1,23 @@
+
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if title %}{{ title }}{% else %}Matemágica da Mariana{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body class="kids-bg">
+    <header class="topbar kids">
+      <div class="container topbar-inner">
+        <a href="/" class="brand">Matemágica ✨</a>
+        <nav class="nav">
+          <a href="/">Início</a>
+          <a href="/mariana" class="badge">🐻 Mariana</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">{% block content %}{% endblock %}</main>
+    <footer class="footer kids"><div class="container small">© Aprendendo com alegria</div></footer>
+  </body>
+</html>

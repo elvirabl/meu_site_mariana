@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% set title = "Joguinho da Soma — Mariana" %}
+{% block content %}
+<section class="game">
+  <h1 class="title">Mariana, vamos somar? ✨</h1>
+  <p class="subtitle">Olhe os números, some e escreva o resultado. Se acertar... festa! 🎉</p>
+
+  <div class="board">
+    <div class="problem">
+      <span id="a" class="num">0</span>
+      <span class="op">+</span>
+      <span id="b" class="num">0</span>
+      <span class="op">=</span>
+      <input id="answer" type="number" inputmode="numeric" class="answer" placeholder="?" autofocus />
+      <button id="check" class="button big go">Conferir</button>
+      <button id="next" class="button big next hidden">Próximo</button>
+    </div>
+
+    <div class="feedback">
+      <!-- Ursinho feliz com GIF -->
+      <div id="bear-happy" class="bear happy hidden" role="status">
+        <img src="{{ url_for('static', filename='ursinho_feliz.gif') }}"
+             alt="Ursinho comemorando" class="bear-gif">
+        <div class="msg">Uhuu! Muito bem! 🐻💖</div>
+      </div>
+
+      <!-- Ursinho triste com GIF -->
+      <div id="bear-sad" class="bear sad hidden" role="status">
+        <img src="{{ url_for('static', filename='ursinho_triste.gif') }}"
+             alt="Ursinho triste" class="bear-gif">
+        <div class="msg">Ahh... quase! 🐻💔</div>
+      </div>
+    </div>
+
+    <div class="score">
+      <span>Acertos: <strong id="hits">0</strong></span>
+      <span>Erros: <strong id="miss">0</strong></span>
+    </div>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+</section>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const aEl = $("a"), bEl = $("b"), ans = $("answer"), check = $("check"), nxt = $("next");
+  const happy = $("bear-happy"), sad = $("bear-sad");
+  const hitsEl = $("hits"), missEl = $("miss");
+  let hits = 0, miss = 0;
+
+  function r(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+  function newProblem(){
+    const a=r(1,9), b=r(1,9);
+    aEl.textContent=a; bEl.textContent=b;
+    ans.value=""; ans.focus();
+    happy.classList.add("hidden"); sad.classList.add("hidden");
+    check.classList.remove("hidden"); nxt.classList.add("hidden");
+  }
+
+  function showHappy(){ sad.classList.add("hidden"); happy.classList.remove("hidden"); burst(240); }
+  function showSad(){ happy.classList.add("hidden"); sad.classList.remove("hidden"); }
+
+  function checkAnswer(){
+    const a=parseInt(aEl.textContent,10), b=parseInt(bEl.textContent,10);
+    const expect=a+b; const given=parseInt(ans.value,10);
+    if(!Number.isFinite(given)) return;
+    if(given===expect){
+      hits++; hitsEl.textContent=hits;
+      showHappy();
+      check.classList.add("hidden"); nxt.classList.remove("hidden");
+    }else{
+      miss++; missEl.textContent=miss;
+      showSad();
+    }
+  }
+
+  check.addEventListener("click", checkAnswer);
+  ans.addEventListener("keydown", e=>{ if(e.key==="Enter") checkAnswer(); });
+  nxt.addEventListener("click", newProblem);
+
+  // confetes
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  function resize(){ canvas.width = canvas.offsetWidth; canvas.height = 220; }
+  window.addEventListener("resize", resize); resize();
+  const colors = ["#ff477e","#ffbd00","#00c2ff","#7cff6b","#9b5de5","#f15bb5","#fee440","#00bbf9","#00f5d4"];
+  let pieces = [];
+  function addPieces(n=150, spread=1){
+    for(let i=0;i<n;i++){
+      pieces.push({ x: Math.random()*canvas.width, y: -10*Math.random(), r: 3+Math.random()*5,
+        c: colors[(Math.random()*colors.length)|0], vx: (-1+Math.random()*2)*spread,
+        vy: 1+Math.random()*3, rot: Math.random()*Math.PI, vr: (-0.2+Math.random()*0.4)});
+    }
+  }
+  function render(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      if(p.y>canvas.height+10){ p.y=-10; p.x=Math.random()*canvas.width; }
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.r,-p.r,p.r*2,p.r*2);
+      ctx.restore();
+    });
+    requestAnimationFrame(render);
+  }
+  render();
+  function burst(n=240){ addPieces(n,2); }
+
+  addPieces(60,0.6);
+  newProblem();
+})();
+</script>
+{% endblock %}
